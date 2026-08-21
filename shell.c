@@ -1,3 +1,6 @@
+#include "shell.h"
+
+#include <stdio.h>
 #include <ctype.h>
 #include <string.h>
 #include <stdlib.h>
@@ -8,7 +11,6 @@
 #include <signal.h>
 #include <sys/wait.h>
 
-#include "shell.h"
 
 char current_dir[MAX_INPUT_SIZE];
 

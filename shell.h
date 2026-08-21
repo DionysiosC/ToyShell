@@ -14,8 +14,6 @@
 #define MAX_INPUT_SIZE 256
 #define MAX_CMDS 2
 
-#include <stdio.h>
-
 struct command
 {
   int size;

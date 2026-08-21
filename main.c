@@ -1,3 +1,5 @@
+#include <stdio.h>
+
 #include "shell.h"
 
 char input[MAX_INPUT_SIZE];
