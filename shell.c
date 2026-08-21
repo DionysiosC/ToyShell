@@ -1,3 +1,13 @@
+#include <ctype.h>
+#include <string.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <errno.h>
+#include <sys/wait.h>
+#include <fcntl.h>
+#include <signal.h>
+#include <sys/wait.h>
+
 #include "shell.h"
 
 char current_dir[MAX_INPUT_SIZE];
@@ -10,7 +20,7 @@ void sigchld_handler(int sig)
         ;
 }
 
-/* 
+/*
 Calls the signal handler to reap any leftover zombie processes
 */
 void init_signal_handler()
@@ -46,7 +56,7 @@ static void trim_whitespace(char *in)
 {
     if (in == NULL)
         return;
-    
+
     char *start = in;
     char *end;
 
@@ -63,15 +73,15 @@ static void trim_whitespace(char *in)
     *end = '\0';
 }
 
-/* 
-The input parser that handles first the user's input 
+/*
+The input parser that handles first the user's input
 - It also detects the existence of the '&' character
 */
 int parse_input(char input[], struct pipeline *p)
 {
     char* input_copy;
     char* token;
-    
+
     /* --- Background execution detection --- */
     trim_whitespace(input);
     size_t len = strlen(input);
@@ -108,21 +118,21 @@ Special quote-handling function for the user's inputs arguements
 */
 static int handle_quotes(char *token, char **saveptr)
 {
-    char quote_type = token[0]; 
+    char quote_type = token[0];
     size_t len = strlen(token);
 
     memmove(token, token + 1, len);
-    len--; 
+    len--;
 
     while (len > 0 && token[len - 1] != quote_type)
     {
         char *next_word = strtok_r(NULL, " \t\n", saveptr);
         if (next_word == NULL)
         {
-            break; 
+            break;
         }
 
-        token[len] = ' '; 
+        token[len] = ' ';
         token[len + 1] = '\0';
         len++;
 
@@ -212,7 +222,7 @@ static void parse_redirections(struct pipeline *p, char input[])
         p->outfile[255] = '\0';
     }
     free(copy);
-    
+
     if (in || out)
     {
         for (int i=0; p->commands[0].argv[i] != NULL;i++){
@@ -229,12 +239,12 @@ static void parse_redirections(struct pipeline *p, char input[])
 }
 
 /*
-Handles the actual io redirection by manipulating the file descriptors of the process 
+Handles the actual io redirection by manipulating the file descriptors of the process
 */
 static int handle_redirection(struct pipeline *p)
 {
     int fid_out, fid_in;
-    
+
     if (p->outfile[0] != '\0')
     {
         fid_out = open(p->outfile, O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -270,8 +280,8 @@ static int handle_redirection(struct pipeline *p)
     }
     return 0;
 }
-    
-/* 
+
+/*
 For Debugging
 */
 static void print_pipeline(struct pipeline *p)
@@ -296,8 +306,8 @@ static void print_pipeline(struct pipeline *p)
     }
 }
 
-/* 
-Calls the execvp() function to execute the command 
+/*
+Calls the execvp() function to execute the command
 - Also, uses the handle_redirection() function, in case of
     one command only.
 */
@@ -365,11 +375,11 @@ int execute_pipeline(struct pipeline *p)
 
         close(pfd[0]);
         close(pfd[1]);
-        
+
         if (!p->is_background)
         {
             waitpid(pid1, NULL, 0);
-            waitpid(pid2, NULL, 0);    
+            waitpid(pid2, NULL, 0);
         }
     }
     else
@@ -400,7 +410,7 @@ int execute_pipeline(struct pipeline *p)
         /* Can be augmented with handling for mkdir etc  */
 
         pid_t pid1 = fork();
-        
+
         if (pid1 == -1)
         {
             perror("fork");
@@ -418,13 +428,13 @@ int execute_pipeline(struct pipeline *p)
         }
 
         if (!p->is_background)
-            waitpid(pid1, NULL, 0);       
+            waitpid(pid1, NULL, 0);
     }
 
     return 0;
 }
 
-/* 
+/*
 Necessary function to free the memory used by the pipeline struct
 */
 void free_pipeline(struct pipeline *p)

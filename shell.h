@@ -15,15 +15,6 @@
 #define MAX_CMDS 2
 
 #include <stdio.h>
-#include <ctype.h>
-#include <string.h>
-#include <stdlib.h>
-#include <unistd.h>
-#include <errno.h>
-#include <sys/wait.h>
-#include <fcntl.h>
-#include <signal.h>
-#include <sys/wait.h>
 
 struct command
 {
